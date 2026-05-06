@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/database/hive_service.dart';
 import 'core/theme/app_theme.dart';
@@ -12,6 +13,13 @@ void main() async {
 
   // Initialize Hive offline database, boxes and pre-populate dummy logs
   await HiveService.init();
+
+  // Initialize Firebase safely for offline fallback
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase initialization skipped or deferred: $e');
+  }
 
   runApp(
     // Wrap application inside Riverpod's ProviderScope for global state management
