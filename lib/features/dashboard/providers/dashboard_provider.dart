@@ -4,7 +4,7 @@ import '../../checkin/providers/checkin_provider.dart';
 import '../../event/providers/event_provider.dart';
 
 class DashboardStats {
-  final int totalRegistered;
+  final int totalRegistered; 
   final int checkedIn;
   final int remainingCapacity;
   final double checkedInPercentage;
