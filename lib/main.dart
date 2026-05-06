@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/database/hive_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
+import 'core/services/sync_service.dart';
 import 'features/main_shell.dart';
 
 void main() async {
@@ -26,6 +27,11 @@ class SmartCheckInApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
+
+    // Initialize Sync Service and trigger initial sync on app start
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(syncServiceProvider).triggerSync();
+    });
 
     return MaterialApp(
       title: 'Smart Event Check-In & Crowd Management',

@@ -3,17 +3,20 @@ import 'package:uuid/uuid.dart';
 import '../../features/event/models/event_model.dart';
 import '../../features/checkin/models/participant_model.dart';
 import '../../features/checkin/models/sync_model.dart';
+import '../../features/checkin/models/checkin_model.dart';
 
 class HiveService {
   static const String eventsBoxName = 'events_box';
   static const String participantsBoxName = 'participants_box';
   static const String syncQueueBoxName = 'sync_queue_box';
   static const String settingsBoxName = 'settings_box';
+  static const String checkInsBoxName = 'checkins_box';
 
   static late Box _eventsBox;
   static late Box _participantsBox;
   static late Box _syncQueueBox;
   static late Box _settingsBox;
+  static late Box _checkInsBox;
 
   // Initialize Hive
   static Future<void> init() async {
@@ -23,6 +26,7 @@ class HiveService {
     _participantsBox = await Hive.openBox(participantsBoxName);
     _syncQueueBox = await Hive.openBox(syncQueueBoxName);
     _settingsBox = await Hive.openBox(settingsBoxName);
+    _checkInsBox = await Hive.openBox(checkInsBoxName);
 
     // Load initial dummy data if boxes are completely empty
     await _loadInitialDummyData();
@@ -124,6 +128,23 @@ class HiveService {
 
   static Future<void> clearSyncQueue() async {
     await _syncQueueBox.clear();
+  }
+
+  // --- CHECKINS INTERFACES ---
+  static List<CheckInModel> getAllCheckIns() {
+    return _checkInsBox.values.map((map) {
+      return CheckInModel.fromMap(Map<dynamic, dynamic>.from(map as Map));
+    }).toList();
+  }
+
+  static Future<void> saveCheckIn(CheckInModel checkIn) async {
+    await _checkInsBox.put(checkIn.id, checkIn.toMap());
+  }
+
+  static Future<void> saveCheckIns(List<CheckInModel> checkIns) async {
+    for (var c in checkIns) {
+      await saveCheckIn(c);
+    }
   }
 
   // --- DUMMY DATA INITIALIZER ---

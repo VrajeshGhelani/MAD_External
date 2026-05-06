@@ -5,6 +5,7 @@ import '../../../core/database/hive_service.dart';
 import '../../event/providers/event_provider.dart';
 import '../models/participant_model.dart';
 import '../models/sync_model.dart';
+import '../../../core/services/sync_service.dart';
 
 enum CheckInStatus { none, success, duplicate, invalid, overCapacity }
 
@@ -180,6 +181,9 @@ class CheckInNotifier extends StateNotifier<CheckInState> {
 
     // Reload state
     loadParticipants();
+
+    // Trigger Firestore Sync Service Process
+    await _ref.read(syncServiceProvider).processCheckIn(updatedParticipant.id, updatedParticipant.name);
 
     final feedback = CheckInFeedback(
       status: CheckInStatus.success,
